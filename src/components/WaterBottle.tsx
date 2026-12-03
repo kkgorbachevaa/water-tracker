@@ -2,12 +2,12 @@ import styles from "./WaterBottle.module.css";
 
 type WaterBottleProps = {
   levelPercent: number;
-  goalReached: boolean;
+  showGoalSplash: boolean;
 };
 
 export default function WaterBottle({
   levelPercent,
-  goalReached,
+  showGoalSplash,
 }: WaterBottleProps) {
   return (
     <div className={styles.bottle} aria-hidden="true">
@@ -20,7 +20,7 @@ export default function WaterBottle({
         />
       </div>
       <div className={styles.cap}>
-        {goalReached && (
+        {showGoalSplash && (
           <div className={styles.goalSplash}>
             <span />
             <span />

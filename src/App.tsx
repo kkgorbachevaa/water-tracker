@@ -55,8 +55,37 @@ function App() {
     });
   }
 
+  function handleUndoLastEntry() {
+    setSession((currentSession) => {
+      if (currentSession === null || currentSession.entries.length === 0) {
+        return currentSession;
+      }
+
+      const entries = currentSession.entries.slice(0, -1);
+
+      const lastContainerSource = entries.findLast(
+        (entry) => entry.source.method === "container",
+      )?.source;
+
+      return {
+        ...currentSession,
+        entries,
+        lastSelectedContainer:
+          lastContainerSource?.method === "container"
+            ? lastContainerSource.container
+            : null,
+      };
+    });
+  }
+
   if (session !== null) {
-    return <TrackerScreen session={session} onAddWater={handleAddWater} />;
+    return (
+      <TrackerScreen
+        session={session}
+        onAddWater={handleAddWater}
+        onUndoLastEntry={handleUndoLastEntry}
+      />
+    );
   }
 
   return (
