@@ -221,4 +221,74 @@ describe("Добавление воды в сессию", () => {
       within(progressCard).getByText("Выполнение цели: 20%"),
     ).toBeInTheDocument();
   });
+
+  it("показывает историю, отменяет записи по порядку и пересчитывает прогресс", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+
+    const goalInput = screen.getByRole("spinbutton", {
+      name: "Дневная цель, мл",
+    });
+    await user.clear(goalInput);
+    await user.type(goalInput, "400{Enter}");
+
+    const history = within(
+      screen.getByRole("region", { name: "История добавлений" }),
+    );
+    const progress = within(
+      screen.getByRole("region", { name: "Мой прогресс" }),
+    );
+    const goalStatus = progress.getByRole("status");
+    const bottleWater = screen.getByTestId("bottle-water");
+    const addButton = screen.getByRole("button", { name: "Добавить запись" });
+    const undoButton = history.getByRole("button", {
+      name: "Отменить последнее добавление",
+    });
+
+    expect(history.getByText("Записей пока нет")).toBeInTheDocument();
+    expect(undoButton).toBeDisabled();
+
+    await user.click(addButton);
+    await user.click(screen.getByRole("radio", { name: "Вручную" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Выпитый объем, мл" }),
+      "275",
+    );
+    await user.click(addButton);
+
+    const entries = history.getAllByRole("listitem");
+    expect(entries).toHaveLength(2);
+    expect(entries[0]).toHaveTextContent(/^275 мл · Вручную · \d{2}:\d{2}$/);
+    expect(entries[1]).toHaveTextContent(/^200 мл · Стакан · \d{2}:\d{2}$/);
+    expect(undoButton).toBeEnabled();
+    expect(within(goalStatus).getByText("Цель достигнута")).toBeInTheDocument();
+
+    await user.click(undoButton);
+
+    expect(history.getAllByRole("listitem")).toHaveLength(1);
+    expect(history.getByRole("listitem")).toHaveTextContent("200 мл · Стакан");
+    expect(progress.getByText("Выпито: 200 мл")).toBeInTheDocument();
+    expect(progress.getByText("Осталось: 200 мл")).toBeInTheDocument();
+    expect(progress.getByText("Выполнение цели: 50%")).toBeInTheDocument();
+    expect(bottleWater).toHaveStyle({ height: "50%" });
+    expect(goalStatus).toBeEmptyDOMElement();
+
+    await user.click(addButton);
+
+    expect(within(goalStatus).getByText("Цель достигнута")).toBeInTheDocument();
+
+    await user.click(undoButton);
+    await user.click(undoButton);
+
+    expect(history.queryAllByRole("listitem")).toHaveLength(0);
+    expect(history.getByText("Записей пока нет")).toBeInTheDocument();
+    expect(undoButton).toBeDisabled();
+    expect(progress.getByText("Выпито: 0 мл")).toBeInTheDocument();
+    expect(bottleWater).toHaveStyle({ height: "100%" });
+  });
 });

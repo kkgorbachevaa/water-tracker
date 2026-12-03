@@ -13,7 +13,13 @@ describe("Основной экран", () => {
         lastSelectedContainer: null,
       };
 
-      render(<TrackerScreen session={session} onAddWater={vi.fn()} />);
+      render(
+        <TrackerScreen
+          session={session}
+          onAddWater={vi.fn()}
+          onUndoLastEntry={vi.fn()}
+        />,
+      );
 
       const goalCard = screen.getByRole("region", {
         name: "Моя цель на сегодня",
@@ -55,7 +61,13 @@ describe("Основной экран", () => {
       lastSelectedContainer: null,
     };
 
-    render(<TrackerScreen session={session} onAddWater={vi.fn()} />);
+    render(
+      <TrackerScreen
+        session={session}
+        onAddWater={vi.fn()}
+        onUndoLastEntry={vi.fn()}
+      />,
+    );
 
     const goalCard = screen.getByRole("region", {
       name: "Моя цель на сегодня",
@@ -105,7 +117,13 @@ describe("Основной экран", () => {
       lastSelectedContainer: null,
     };
 
-    render(<TrackerScreen session={session} onAddWater={vi.fn()} />);
+    render(
+      <TrackerScreen
+        session={session}
+        onAddWater={vi.fn()}
+        onUndoLastEntry={vi.fn()}
+      />,
+    );
 
     const progressCard = screen.getByRole("region", {
       name: "Мой прогресс",
@@ -131,7 +149,13 @@ describe("Основной экран", () => {
       lastSelectedContainer: null,
     };
 
-    const { rerender } = render(<TrackerScreen session={session} onAddWater={vi.fn()} />);
+    const { rerender } = render(
+      <TrackerScreen
+        session={session}
+        onAddWater={vi.fn()}
+        onUndoLastEntry={vi.fn()}
+      />,
+    );
 
     expect(screen.getByText("Осталось: 2000 мл")).toBeInTheDocument();
 
@@ -149,7 +173,13 @@ describe("Основной экран", () => {
     };
 
     // Обновляем props уже отрисованного компонента
-    rerender(<TrackerScreen session={updatedSession} onAddWater={vi.fn()} />);
+    rerender(
+      <TrackerScreen
+        session={updatedSession}
+        onAddWater={vi.fn()}
+        onUndoLastEntry={vi.fn()}
+      />,
+    );
 
     const goalCard = screen.getByRole("region", {
       name: "Моя цель на сегодня",

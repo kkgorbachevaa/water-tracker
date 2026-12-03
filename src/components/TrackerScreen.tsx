@@ -1,23 +1,33 @@
+import { useState } from "react";
 import type { WaterEntry, WaterTrackerSession } from "../types/waterTracker";
 import styles from "../App.module.css";
 import { calculateDailyProgress } from "../utils/calculateDailyProgress";
 import AddWaterForm from "./AddWaterForm";
 import WaterBottle from "./WaterBottle";
+import WaterHistory from "./WaterHistory";
 
 type TrackerScreenProps = {
   session: WaterTrackerSession;
   onAddWater: (entry: WaterEntry) => void;
+  onUndoLastEntry: () => void;
 };
 
 // Сессией управляет App, а экран отображает данные и передает действия
 export default function TrackerScreen({
   session,
   onAddWater,
+  onUndoLastEntry,
 }: TrackerScreenProps) {
+  const [hasReachedGoalDuringSession, setHasReachedGoalDuringSession] =
+    useState(false);
   const progress = calculateDailyProgress(session);
 
   const goalDifferenceMl = progress.consumedMl - session.dailyGoalMl;
   const goalReached = goalDifferenceMl >= 0;
+  // Запоминаем первое достижение, чтобы отмена не запускала анимации заново
+  if (goalReached && !hasReachedGoalDuringSession) {
+    setHasReachedGoalDuringSession(true);
+  }
 
   // Округляем только отображение, сохраняя точность самих расчетов
   const formattedProgress = progress.progressPercent.toLocaleString("ru-RU", {
@@ -27,8 +37,7 @@ export default function TrackerScreen({
   return (
     <main className={styles.page}>
       <section
-        className={`${styles.startScreen} ${styles.trackerScreen} ${goalReached ? styles.goalCelebration : ""}`}
-        aria-labelledby="tracker-title"
+        className={`${styles.startScreen} ${styles.trackerScreen} ${hasReachedGoalDuringSession ? styles.goalCelebration : ""}`}
       >
         <h1 id="tracker-title" className={styles.title}>
           Сегодня <span aria-hidden="true">💧</span>
@@ -57,7 +66,7 @@ export default function TrackerScreen({
             <div className={styles.progressContent}>
               <WaterBottle
                 levelPercent={progress.bottleLevelPercent}
-                goalReached={goalReached}
+                showGoalSplash={hasReachedGoalDuringSession}
               />
 
               <div className={styles.progressMetrics}>
@@ -83,6 +92,10 @@ export default function TrackerScreen({
           </section>
         </div>
         <AddWaterForm onAddWater={onAddWater} />
+        <WaterHistory
+          entries={session.entries}
+          onUndoLastEntry={onUndoLastEntry}
+        />
       </section>
     </main>
   );

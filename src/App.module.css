@@ -251,6 +251,24 @@
   outline-offset: 3px;
 }
 
+.undoButton {
+  justify-self: start;
+  padding: 10px 14px;
+  border: 1px solid #cddcf0;
+  border-radius: 10px;
+  color: #10203d;
+  background-color: #f4f8ff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.undoButton:disabled {
+  color: #5c6f91;
+  background-color: #f3f6fb;
+  cursor: default;
+}
+
 @media (min-width: 800px) {
   .startLayout,
   .trackerScreen {
@@ -274,8 +292,8 @@
     align-items: start;
   }
 
-  .trackerScreen > .title {
-    /* Заголовок занимает всю строку над двумя колонками */
+  .trackerScreen > .title,
+  .trackerScreen > .historyCard {
     grid-column: 1 / -1;
   }
 }
