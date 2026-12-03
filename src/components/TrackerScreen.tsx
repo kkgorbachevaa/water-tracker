@@ -3,13 +3,17 @@ import type { WaterEntry, WaterTrackerSession } from "../types/waterTracker";
 import styles from "../App.module.css";
 import { calculateDailyProgress } from "../utils/calculateDailyProgress";
 import AddWaterForm from "./AddWaterForm";
+import DailyGoalCard from "./DailyGoalCard";
+import SessionReset from "./SessionReset";
 import WaterBottle from "./WaterBottle";
 import WaterHistory from "./WaterHistory";
 
 type TrackerScreenProps = {
   session: WaterTrackerSession;
   onAddWater: (entry: WaterEntry) => void;
+  onChangeGoal: (dailyGoalMl: number) => void;
   onUndoLastEntry: () => void;
+  onResetSession: () => void;
 };
 
 // Сессией управляет App, а экран отображает данные и передает действия
@@ -17,6 +21,8 @@ export default function TrackerScreen({
   session,
   onAddWater,
   onUndoLastEntry,
+  onChangeGoal,
+  onResetSession,
 }: TrackerScreenProps) {
   const [hasReachedGoalDuringSession, setHasReachedGoalDuringSession] =
     useState(false);
@@ -44,16 +50,10 @@ export default function TrackerScreen({
         </h1>
 
         <div className={styles.trackerSummary}>
-          <section
-            className={styles.goalCard}
-            aria-labelledby="session-goal-title"
-          >
-            <h2 id="session-goal-title" className={styles.sectionTitle}>
-              Моя цель на сегодня
-            </h2>
-
-            <p>{session.dailyGoalMl} мл</p>
-          </section>
+          <DailyGoalCard
+            dailyGoalMl={session.dailyGoalMl}
+            onChangeGoal={onChangeGoal}
+          />
 
           <section
             className={styles.goalCard}
@@ -96,6 +96,7 @@ export default function TrackerScreen({
           entries={session.entries}
           onUndoLastEntry={onUndoLastEntry}
         />
+        <SessionReset onResetSession={onResetSession} />
       </section>
     </main>
   );
