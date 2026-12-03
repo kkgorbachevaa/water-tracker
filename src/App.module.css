@@ -112,6 +112,16 @@
   margin: 0;
 }
 
+.goalEditForm {
+  display: grid;
+  gap: 12px;
+}
+
+.sessionReset {
+  display: grid;
+  gap: 12px;
+}
+
 .waterOptions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -251,6 +261,7 @@
   outline-offset: 3px;
 }
 
+.secondaryButton,
 .undoButton {
   justify-self: start;
   padding: 10px 14px;

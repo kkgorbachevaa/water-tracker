@@ -6,9 +6,11 @@ import type { SubmitEvent } from "react";
 import TrackerScreen from "./components/TrackerScreen";
 import { parsePositiveSafeInteger } from "./utils/parsePositiveSafeInteger";
 
+const DEFAULT_DAILY_GOAL = "2000";
+
 function App() {
   // Храним ввод строкой, чтобы пользователь мог полностью очистить поле
-  const [dailyGoal, setDailyGoal] = useState("2000");
+  const [dailyGoal, setDailyGoal] = useState(DEFAULT_DAILY_GOAL);
   // состояние ошибки
   const [error, setError] = useState<string | null>(null);
 
@@ -78,12 +80,29 @@ function App() {
     });
   }
 
+  function handleChangeGoal(dailyGoalMl: number) {
+    setSession((currentSession) => {
+      if (currentSession === null) {
+        return currentSession;
+      }
+
+      return { ...currentSession, dailyGoalMl };
+    });
+  }
+  function handleResetSession() {
+    setSession(null);
+    setDailyGoal(DEFAULT_DAILY_GOAL);
+    setError(null);
+  }
+
   if (session !== null) {
     return (
       <TrackerScreen
         session={session}
         onAddWater={handleAddWater}
         onUndoLastEntry={handleUndoLastEntry}
+        onChangeGoal={handleChangeGoal}
+        onResetSession={handleResetSession}
       />
     );
   }

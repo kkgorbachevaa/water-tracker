@@ -18,6 +18,8 @@ describe("Основной экран", () => {
           session={session}
           onAddWater={vi.fn()}
           onUndoLastEntry={vi.fn()}
+          onChangeGoal={vi.fn()}
+          onResetSession={vi.fn()}
         />,
       );
 
@@ -66,6 +68,8 @@ describe("Основной экран", () => {
         session={session}
         onAddWater={vi.fn()}
         onUndoLastEntry={vi.fn()}
+        onChangeGoal={vi.fn()}
+        onResetSession={vi.fn()}
       />,
     );
 
@@ -122,6 +126,8 @@ describe("Основной экран", () => {
         session={session}
         onAddWater={vi.fn()}
         onUndoLastEntry={vi.fn()}
+        onChangeGoal={vi.fn()}
+        onResetSession={vi.fn()}
       />,
     );
 
@@ -154,6 +160,8 @@ describe("Основной экран", () => {
         session={session}
         onAddWater={vi.fn()}
         onUndoLastEntry={vi.fn()}
+        onChangeGoal={vi.fn()}
+        onResetSession={vi.fn()}
       />,
     );
 
@@ -178,6 +186,8 @@ describe("Основной экран", () => {
         session={updatedSession}
         onAddWater={vi.fn()}
         onUndoLastEntry={vi.fn()}
+        onChangeGoal={vi.fn()}
+        onResetSession={vi.fn()}
       />,
     );
 
