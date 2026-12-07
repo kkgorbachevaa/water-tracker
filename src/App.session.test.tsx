@@ -1,7 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
+
+afterEach(() => {
+  localStorage.removeItem("water-tracker-theme");
+});
 
 describe("Изменение цели и сброс сессии", () => {
   it("пересчитывает прогресс по новой цели и сохраняет историю", async () => {
@@ -142,12 +146,18 @@ describe("Изменение цели и сброс сессии", () => {
   it("сохраняет сессию при отказе и создает пустую после подтверждения сброса", async () => {
     const user = userEvent.setup();
     render(<App />);
+    await user.click(
+      screen.getByRole("button", { name: "Включить темную тему" }),
+    );
 
     const startGoalInput = screen.getByRole("spinbutton", {
       name: "Дневная цель, мл",
     });
     await user.clear(startGoalInput);
     await user.type(startGoalInput, "1000{Enter}");
+    expect(
+      screen.getByRole("button", { name: "Включить светлую тему" }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Добавить запись" }));
 
     const resetButton = screen.getByRole("button", { name: "Сбросить сессию" });
@@ -182,6 +192,9 @@ describe("Изменение цели и сброс сессии", () => {
     expect(
       screen.getByRole("spinbutton", { name: "Дневная цель, мл" }),
     ).toHaveValue(2000);
+    expect(
+      screen.getByRole("button", { name: "Включить светлую тему" }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Начать" }));
 
@@ -191,5 +204,70 @@ describe("Изменение цели и сброс сессии", () => {
     expect(
       screen.getByRole("button", { name: "Отменить последнее добавление" }),
     ).toBeDisabled();
+  });
+});
+
+describe("Светлая и темная тема", () => {
+  it("переключает тему с клавиатуры и запоминает выбор", async () => {
+    const user = userEvent.setup();
+    const firstVisit = render(<App />);
+
+    const themeButton = screen.getByRole("button", {
+      name: "Включить темную тему",
+    });
+    expect(themeButton).toHaveAccessibleDescription("Сейчас светлая тема");
+
+    await user.tab();
+    expect(themeButton).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(themeButton).toHaveAccessibleName("Включить светлую тему");
+    expect(themeButton).toHaveAccessibleDescription("Сейчас темная тема");
+
+    firstVisit.unmount();
+    const secondVisit = render(<App />);
+
+    const restoredButton = screen.getByRole("button", {
+      name: "Включить светлую тему",
+    });
+    expect(restoredButton).toHaveAccessibleDescription("Сейчас темная тема");
+
+    await user.click(restoredButton);
+    expect(restoredButton).toHaveAccessibleName("Включить темную тему");
+
+    secondVisit.unmount();
+    render(<App />);
+
+    expect(
+      screen.getByRole("button", { name: "Включить темную тему" }),
+    ).toBeInTheDocument();
+  });
+
+  it("сохраняет цель, историю и ручной ввод при смене темы", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const goalInput = screen.getByRole("spinbutton", {
+      name: "Дневная цель, мл",
+    });
+    await user.clear(goalInput);
+    await user.type(goalInput, "1000{Enter}");
+    await user.click(screen.getByRole("button", { name: "Добавить запись" }));
+    await user.click(screen.getByRole("radio", { name: "Вручную" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Выпитый объем, мл" }),
+      "275",
+    );
+
+    const themeButton = screen.getByRole("button", {
+      name: "Включить темную тему",
+    });
+    await user.click(themeButton);
+
+    expect(themeButton).toHaveAccessibleName("Включить светлую тему");
+    expect(screen.getByText("1000 мл")).toBeInTheDocument();
+    expect(screen.getByRole("listitem")).toHaveTextContent("200 мл");
+    expect(
+      screen.getByRole("textbox", { name: "Выпитый объем, мл" }),
+    ).toHaveValue("275");
   });
 });

@@ -1,6 +1,56 @@
-.page {
+.appShell {
   display: grid;
   min-height: 100vh;
+  grid-template-rows: auto 1fr;
+  background-color: var(--page-background-color);
+  background-image: var(--page-background);
+}
+
+.appShell[data-theme="dark"] {
+  --page-background-color: #0c1729;
+  --page-background: linear-gradient(180deg, #14233b 0%, #0c1729 100%);
+  --page-text: #e8f1ff;
+  --card-background: #17263d;
+  --card-border: #354c6a;
+  --field-background: #101d31;
+  --field-border: #6985a7;
+  --muted-text: #b7c8df;
+  --info-background: #1b324d;
+  --info-border: #426284;
+  --error-color: #ffb4ab;
+
+  color: var(--page-text);
+  color-scheme: dark;
+}
+
+.themeControls {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px clamp(16px, 4vw, 32px) 0;
+}
+
+.appShell[data-theme="dark"] .themeButton {
+  border-color: #1677ff;
+  background-color: #dcecff;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.themeButton:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 3px;
+}
+
+.page {
+  display: grid;
   place-items: center;
   padding: 32px;
 }
@@ -10,9 +60,9 @@
   width: min(100%, 480px);
   gap: 18px;
   padding: 28px;
-  border: 1px solid #dce8f8;
+  border: 1px solid var(--card-border, #dce8f8);
   border-radius: 28px;
-  background-color: #ffffff;
+  background-color: var(--card-background, #ffffff);
   box-shadow: 0 20px 60px rgb(51 92 146 / 12%);
 }
 
@@ -83,7 +133,7 @@
 
 .title {
   margin: 0;
-  color: #10203d;
+  color: var(--page-text);
   font-size: clamp(2rem, 5vw, 2.75rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -92,7 +142,7 @@
 .description {
   max-width: 380px;
   margin: 0 auto;
-  color: #64748f;
+  color: var(--muted-text, #64748f);
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -101,9 +151,9 @@
   display: grid;
   gap: 12px;
   padding: 18px;
-  border: 1px solid #dce8f8;
+  border: 1px solid var(--card-border, #dce8f8);
   border-radius: 18px;
-  background-color: #ffffff;
+  background-color: var(--card-background, #ffffff);
   box-shadow: 0 8px 24px rgb(51 92 146 / 8%);
 }
 
@@ -149,7 +199,7 @@
   gap: 6px;
   min-width: 0;
   padding: 8px;
-  border: 1px solid #cddcf0;
+  border: 1px solid var(--field-border, #cddcf0);
   border-radius: 10px;
   cursor: pointer;
 }
@@ -162,7 +212,7 @@
 
 .sectionTitle {
   margin: 0;
-  color: #10203d;
+  color: var(--page-text);
   font-size: 1rem;
   line-height: 1.4;
 }
@@ -170,10 +220,10 @@
 .goalInput {
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid #cddcf0;
+  border: 1px solid var(--field-border, #cddcf0);
   border-radius: 12px;
-  color: #10203d;
-  background-color: #ffffff;
+  color: var(--page-text);
+  background-color: var(--field-background, #ffffff);
   font: inherit;
   font-weight: 600;
 }
@@ -183,16 +233,20 @@
   outline: 3px solid rgb(22 119 255 / 18%);
 }
 
+.appShell[data-theme="dark"] .goalInput:focus-visible {
+  outline-color: #6ca9ff;
+}
+
 .error {
   margin: 0;
-  color: #b42318;
+  color: var(--error-color, #b42318);
   font-size: 0.875rem;
   line-height: 1.5;
 }
 
 /* Выделяем поле, только когда проверка обнаружила ошибку */
 .goalInput[aria-invalid="true"] {
-  border-color: #b42318;
+  border-color: var(--error-color, #b42318);
 }
 
 .infoCard {
@@ -200,9 +254,9 @@
   grid-template-columns: 36px 1fr;
   gap: 12px;
   padding: 18px;
-  border: 1px solid #d8e9ff;
+  border: 1px solid var(--info-border, #d8e9ff);
   border-radius: 18px;
-  background-color: #eef6ff;
+  background-color: var(--info-background, #eef6ff);
 }
 
 .infoIcon {
@@ -218,14 +272,14 @@
 
 .infoTitle {
   margin: 2px 0 6px;
-  color: #10203d;
+  color: var(--page-text);
   font-size: 1rem;
   line-height: 1.4;
 }
 
 .infoText {
   margin: 0;
-  color: #5c6f91;
+  color: var(--muted-text, #5c6f91);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -311,6 +365,12 @@
 
 /* на узком экране карточка становится полноценной страницей */
 @media (max-width: 560px) {
+  .themeButton {
+    min-height: 40px;
+    padding-inline: 10px;
+    font-size: 0.875rem;
+  }
+
   .page {
     place-items: stretch;
     padding: 0;
@@ -318,7 +378,6 @@
 
   .startScreen {
     width: 100%;
-    min-height: 100vh;
     padding: 24px 20px;
     border: 0;
     border-radius: 0;
