@@ -8,6 +8,8 @@ import { parsePositiveSafeInteger } from "./utils/parsePositiveSafeInteger";
 
 const DEFAULT_DAILY_GOAL = "2000";
 
+const THEME_STORAGE_KEY = "water-tracker-theme";
+
 function App() {
   // Храним ввод строкой, чтобы пользователь мог полностью очистить поле
   const [dailyGoal, setDailyGoal] = useState(DEFAULT_DAILY_GOAL);
@@ -16,6 +18,26 @@ function App() {
 
   // состояние сессии
   const [session, setSession] = useState<WaterTrackerSession | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === "dark"
+        ? "dark"
+        : "light";
+    } catch {
+      return "light";
+    }
+  });
+
+  function handleThemeToggle() {
+    const nextTheme = theme === "light" ? "dark" : "light";
+    setTheme(nextTheme);
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Переключатель работает и при недоступном хранилище.
+    }
+  }
 
   function handleStart(event: SubmitEvent<HTMLFormElement>) {
     // Обрабатываем отправку формы в React без перезагрузки страницы
@@ -95,19 +117,7 @@ function App() {
     setError(null);
   }
 
-  if (session !== null) {
-    return (
-      <TrackerScreen
-        session={session}
-        onAddWater={handleAddWater}
-        onUndoLastEntry={handleUndoLastEntry}
-        onChangeGoal={handleChangeGoal}
-        onResetSession={handleResetSession}
-      />
-    );
-  }
-
-  return (
+  const startScreen = (
     <main className={styles.page}>
       <form
         className={`${styles.startScreen} ${styles.startLayout}`}
@@ -188,6 +198,41 @@ function App() {
         </div>
       </form>
     </main>
+  );
+
+  return (
+    <div className={styles.appShell} data-theme={theme}>
+      <div className={styles.themeControls}>
+        <button
+          className={`${styles.secondaryButton} ${styles.themeButton}`}
+          type="button"
+          aria-describedby="current-theme"
+          onClick={handleThemeToggle}
+        >
+          {theme === "light" ? "Включить темную тему" : "Включить светлую тему"}
+        </button>
+
+        <span
+          id="current-theme"
+          className={styles.visuallyHidden}
+          role="status"
+        >
+          {theme === "light" ? "Сейчас светлая тема" : "Сейчас темная тема"}
+        </span>
+      </div>
+
+      {session !== null ? (
+        <TrackerScreen
+          session={session}
+          onAddWater={handleAddWater}
+          onUndoLastEntry={handleUndoLastEntry}
+          onChangeGoal={handleChangeGoal}
+          onResetSession={handleResetSession}
+        />
+      ) : (
+        startScreen
+      )}
+    </div>
   );
 }
 
